@@ -14,6 +14,7 @@ An ADR is a short note about a decision that affects the whole team: what we cho
 | [0008](0008-chart-echarts-map-leaflet.md) | Chart: ECharts. Map: Leaflet | accepted |
 | [0009](0009-backend-layered-architecture.md) | Backend: one package per feature, controller / service / repository inside | accepted |
 | [0010](0010-server-database-from-import.md) | The deployed server builds its database during the deploy | accepted |
+| [0011](0011-dashboard-redux-toolkit.md) | Redux Toolkit for dashboard state | accepted |
 
 ## How to add one
 

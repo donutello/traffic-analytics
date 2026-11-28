@@ -1,4 +1,3 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
 import { ZOOM_ORDER, type Granularity, type Level } from './types'
 
 /** The shareable view (issue #14): every field lands in a query parameter of the SPA URL.
@@ -68,33 +67,4 @@ export function serializeState(s: UrlState): string {
   if (s.section !== DEFAULT_STATE.section) p.set('section', s.section)
   const q = p.toString()
   return q ? `?${q}` : ''
-}
-
-/** The hook every section reads its view from: edits push a history entry, so the back
- *  button walks the views the user visited, and a popstate (back/forward) re-reads the URL. */
-export function useUrlState(): [UrlState, (patch: Partial<UrlState>) => void] {
-  const [state, setState] = useState<UrlState>(() => parseState(window.location.search))
-  const mounted = useRef(false)
-
-  useEffect(() => {
-    const onPop = () => setState(parseState(window.location.search))
-    window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
-  }, [])
-
-  // The first sync only rewrites the address bar when a shared link carries redundant
-  // defaults (replace, not push: no back-button trap). After that a user edit differs
-  // from the address bar and becomes a new history entry; a back/forward popstate does not.
-  useEffect(() => {
-    const wanted = serializeState(state)
-    if (window.location.search !== wanted) {
-      const url = `${window.location.pathname}${wanted}`
-      if (mounted.current) window.history.pushState(null, '', url)
-      else window.history.replaceState(null, '', url)
-    }
-    mounted.current = true
-  }, [state])
-
-  const patch = useCallback((next: Partial<UrlState>) => setState((prev) => ({ ...prev, ...next })), [])
-  return [state, patch]
 }

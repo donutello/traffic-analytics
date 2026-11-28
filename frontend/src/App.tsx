@@ -2,15 +2,17 @@ import { useCallback, useMemo, useState } from 'react'
 import AnomalyList, { CountChips } from './AnomalyList'
 import { get, urls } from './api'
 import Chart from './Chart'
-import Comparison from './Comparison'
+import Comparison from './Comparison.tsx'
 import MapSection, { MapStates } from './MapSection'
 import SidePanel from './SidePanel'
 import { EmptyState, ErrorState, Spinner } from './States'
 import Toolbar from './Toolbar'
 import { THEME_KEY, applyTheme, type Theme } from './theme'
-import { useUrlState } from './urlState'
+import { patchDashboard, selectDashboard } from './dashboardState'
+import { useAppDispatch, useAppSelector, zoomDashboard } from './store'
+import type { UrlState } from './urlState'
 import { useAsync } from './useAsync'
-import { LEVEL_ORDER, longDate, ZOOM_ORDER, type Meta, type Point, type SensorAnomalies, type SensorHeat, type SensorMap, type Series } from './types'
+import { LEVEL_ORDER, longDate, type Meta, type Point, type SensorAnomalies, type SensorHeat, type SensorMap, type Series } from './types'
 
 const TABS: { id: 'overview' | 'map' | 'compare'; label: string }[] = [
   { id: 'overview', label: 'Обзор' },
@@ -26,8 +28,9 @@ const SAMPLE_ROAD = '_example'
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(() => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'))
-  // One shared view state for every section (issue #14): the URL is its single source.
-  const [url, patch] = useUrlState()
+  const url = useAppSelector(selectDashboard)
+  const dispatch = useAppDispatch()
+  const patch = useCallback((next: Partial<UrlState>) => dispatch(patchDashboard(next)), [dispatch])
 
   const meta = useAsync(get<Meta>(urls.meta()), [])
   const roads = meta.data?.roads ?? []
@@ -90,11 +93,7 @@ export default function App() {
   const pickRoad = useCallback((code: string) => patch({ road: code, sensor: '', anomaly: '' }), [patch])
   /** A map marker click selects the sensor and opens its summary (sensor mode of the panel). */
   const pickSensor = useCallback((id: string) => patch({ sensor: id, anomaly: '' }), [patch])
-  const drillDown = (fromTs: string, toTs: string) => {
-    const next = ZOOM_ORDER[ZOOM_ORDER.indexOf(url.granularity) + 1]
-    if (!next) return // hour is the finest stored level: finer selection just zooms the loaded window
-    patch({ from: fromTs, to: toTs, granularity: next, anomaly: '' })
-  }
+  const drillDown = (from: string, to: string) => dispatch(zoomDashboard(from, to))
 
   if (meta.error)
     return (
@@ -111,7 +110,7 @@ export default function App() {
 
   const points = series.data?.points ?? NO_POINTS
   const anomaliesLoading = !!road && !anomalies.data && !anomalies.error
-  // The URL alone decides what the panel shows: ?anomaly= opens it from the chart or a link,
+  // Shared navigation state decides what the panel shows: ?anomaly= opens it from the chart or a link,
   // an explicit ?sensor= on the map opens it from a marker click — one panel for both (#12).
   const panel = url.anomaly ? (
     <SidePanel anomalyId={url.anomaly} roads={roads} features={features} onSelectAnomaly={openAnomaly} onClose={closeAnomaly} />
