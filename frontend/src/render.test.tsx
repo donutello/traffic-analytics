@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import Comparison, { RoadBar } from './Comparison'
+import Comparison, { RoadBar } from './Comparison.tsx'
 import { EmptyState, ErrorState, Spinner } from './States'
 import Toolbar from './Toolbar'
-import { useUrlState } from './urlState'
+import { Provider } from 'react-redux'
+import { patchDashboard, selectDashboard } from './dashboardState'
+import { createDashboardStore, syncDashboardHistory, useAppDispatch, useAppSelector } from './store'
+import type { UrlState } from './urlState'
 import type { AnomalyItem, ComparisonOut, Period, Road } from './types'
 
 afterEach(cleanup)
@@ -51,26 +54,35 @@ const ROADS: Road[] = [
 const PERIOD: Period = { from: '2023-01-01', to: '2026-10-01' }
 
 function ToolbarInUrl() {
-  const [state, patch] = useUrlState()
+  const state = useAppSelector(selectDashboard)
+  const dispatch = useAppDispatch()
+  const patch = (next: Partial<UrlState>) => dispatch(patchDashboard(next))
   return <Toolbar state={state} roads={ROADS} road={state.road || 'a133'} sensor={null} features={[]} typeLabels={{}} period={PERIOD} onPatch={patch} />
 }
 
 describe('Toolbar writes the URL state (issue #14 behavior, regression-tested here)', () => {
-  beforeEach(() => window.history.replaceState(null, '', '/?section=compare'))
+  let store: ReturnType<typeof createDashboardStore>
+  let disconnect: () => void
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/?section=compare')
+    store = createDashboardStore(window.location.search)
+    disconnect = syncDashboardHistory(store, window)
+  })
+  afterEach(() => disconnect())
 
   it('offers «все дороги» in the comparison section', () => {
-    render(<ToolbarInUrl />)
+    render(<Provider store={store}><ToolbarInUrl /></Provider>)
     expect((screen.getByLabelText('Дорога') as HTMLSelectElement).value).toBe('*')
   })
 
   it('writes the picked road into ?road=', () => {
-    render(<ToolbarInUrl />)
+    render(<Provider store={store}><ToolbarInUrl /></Provider>)
     fireEvent.change(screen.getByLabelText('Дорога'), { target: { value: 'a134' } })
     expect(window.location.search).toContain('road=a134')
   })
 
   it('writes the picked source into ?source=', () => {
-    render(<ToolbarInUrl />)
+    render(<Provider store={store}><ToolbarInUrl /></Provider>)
     fireEvent.click(screen.getByRole('button', { name: 'корпоративная система' }))
     expect(window.location.search).toContain('source=corporate')
   })
