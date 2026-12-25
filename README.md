@@ -4,8 +4,8 @@ A dashboard of traffic volume anomalies, built on data from the road radar senso
 
 ## Stack
 
-- **Backend:** Python 3.13, [FastAPI](https://fastapi.tiangolo.com/), [Turso](https://turso.tech/) (libSQL, a local file in development).
-- **Frontend:** [React](https://react.dev/), TypeScript, [Vite](https://vite.dev/).
+- **Backend:** Python 3.13, [FastAPI](https://fastapi.tiangolo.com/), [Turso](https://turso.tech/) through `pyturso` (a local file).
+- **Frontend:** [React](https://react.dev/), Redux Toolkit, TypeScript, [Vite](https://vite.dev/). How it works: [docs/frontend.md](docs/frontend.md).
 - **Analysis:** Python, pandas.
 - **Tools:** [uv](https://docs.astral.sh/uv/) for Python, npm for the frontend.
 
@@ -37,6 +37,8 @@ The analysis modules know nothing about the web: each one writes files to `analy
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and [Node.js](https://nodejs.org/) 24. uv installs the right Python version by itself.
 
+On Windows, work inside [WSL](https://learn.microsoft.com/windows/wsl/install): `pyturso` has no ready-made Windows package yet ([ADR 0005](docs/decisions/ADR-0005-turso-through-pyturso.md)).
+
 ```sh
 uv sync                                       # Python packages for everything, into .venv
 uv run uvicorn backend.main:app --reload      # backend: http://localhost:8000, API docs at /docs
@@ -66,6 +68,15 @@ uv run python -m backend.load _example        # or just one road; _example works
 
 Loading a road replaces its old rows, so running it again changes nothing; a road whose files break the contract is reported and loads nothing.
 
+## Run it as deployed
+
+One container image holds the built dashboard, the backend and the database: [docs/deploy.md](docs/deploy.md).
+
+```sh
+podman build -t traffic-analytics -f Containerfile .
+podman run --rm -p 8000:8000 traffic-analytics   # http://localhost:8000
+```
+
 ## Checks
 
 Run them before you open a pull request. GitHub Actions runs the same checks on every pull request, and a pull request can be merged only when they pass.
@@ -74,6 +85,7 @@ Run them before you open a pull request. GitHub Actions runs the same checks on 
 uv run ruff check                             # Python lint
 uv run ruff format --check                    # Python formatting (fix with: uv run ruff format)
 uv run pytest                                 # Python tests
+uv run python -m contract.validate            # the committed results match the contract
 cd frontend && npm run lint && npm run build  # frontend lint, types and build
 ```
 

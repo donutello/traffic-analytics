@@ -1,7 +1,7 @@
 """Generate the frontend prototype's static mock data from analysis/output/_example.
 
-The files mirror exactly the API endpoints of issues #5 and #6, so the UI is
-written against real shapes and can be flipped to FastAPI by changing api/index.ts.
+The files mirror exactly the API endpoints of issues #5 and #6, and the backend
+tests compare every endpoint with them.
 Static files cannot filter or group, so every response the API would compute is
 precomputed here from one source of truth (the _example module output).
 """
