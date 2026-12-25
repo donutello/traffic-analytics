@@ -2,7 +2,7 @@
 
 > **Status: v1 (confirmed 2026-11-14).** The contract owners (@technostd and the four analysts) confirmed the draft in issue #1. The file format stands as it was; the meaning of `score`, `level` and `is_mega` is now a rule (see [Severity](#severity-score-level-and-is_mega)), and the document now says how every API endpoint is built from these files.
 
-The contract describes the files a road module writes to `analysis/output/<road>/`. The backend imports these files into the database, and the dashboard only reads the database. The modules, the backend and the frontend depend only on this format, not on each other. Why it works this way: [ADR 0004](adr/0004-data-flow-through-files.md) and [ADR 0006](adr/0006-data-contract-as-pydantic-models.md).
+The contract describes the files a road module writes to `analysis/output/<road>/`. The backend imports these files into the database, and the dashboard only reads the database. The modules, the backend and the frontend depend only on this format, not on each other. Why it works this way: [ADR 0004](decisions/ADR-0004-modules-write-files.md) and [ADR 0006](decisions/ADR-0006-pydantic-contract.md).
 
 The source of truth is the Pydantic models in [`contract/models.py`](../contract/models.py). This document explains them. A full example set: [`analysis/output/_example/`](../analysis/output/_example/) (made-up data with all three states of the series, a mega-anomaly and the corporate system's findings).
 

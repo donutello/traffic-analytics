@@ -1,4 +1,4 @@
-"""Connection to the database: a local Turso (libSQL) file, see docs/adr/0005-database-turso.md.
+"""Connection to the database: a local Turso (libSQL) file, see docs/decisions/ADR-0005-turso-through-pyturso.md.
 
 The file is rebuilt from analysis/output/ by the import command, so it is never committed.
 Set DATABASE_PATH to keep it somewhere else.

@@ -1,6 +1,6 @@
 """Business logic for /api/anomalies: the Russian display item and the detail with its event.
 
-The comparison feature reuses anomaly_item and data_last_day from here (docs/adr/0009).
+The comparison feature reuses anomaly_item and data_last_day from here (ADR-0009).
 """
 
 from datetime import date, timedelta

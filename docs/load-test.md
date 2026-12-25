@@ -7,7 +7,7 @@ roads (158,733 measurements, 2023-01-01 to 2026-10-01). NFR3 and NFR4 are met.
 What it took, in the order issue #8 set out: first indexes (one request of the slowest
 shape went from 780 ms to 353 ms inside SQL); indexes alone were not enough (a single
 worker tops out at ~7 requests per second with this mix), so the in-memory answer cache
-from [ADR 0005](adr/0005-database-turso.md) came in and is cleared by the import.
+from [ADR 0005](decisions/ADR-0005-turso-through-pyturso.md) came in and is cleared by the import.
 
 ## How to reproduce
 

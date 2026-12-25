@@ -9,7 +9,7 @@ A dashboard of traffic volume anomalies, built on data from the road radar senso
 - **Analysis:** Python, pandas.
 - **Tools:** [uv](https://docs.astral.sh/uv/) for Python, npm for the frontend.
 
-Why these: [docs/adr/](docs/adr/).
+Why these: [docs/README.md](docs/README.md).
 
 ## How it works
 
@@ -31,7 +31,7 @@ The analysis modules know nothing about the web: each one writes files to `analy
 | `analysis/r22/` | module for R-22 "Caspian", approach to Saratov |
 | `analysis/output/` | results of the modules (committed) |
 | `analysis/data/raw/` | the customer's raw data (not committed) |
-| `docs/` | requirements, contract, decisions in `docs/adr/` |
+| `docs/` | requirements, contract, decisions in `docs/decisions/` |
 
 ## Getting started
 

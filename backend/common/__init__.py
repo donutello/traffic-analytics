@@ -1,1 +1,1 @@
-"""Small helpers shared by the feature packages (docs/adr/0009)."""
+"""Small helpers shared by the feature packages (ADR-0009)."""
