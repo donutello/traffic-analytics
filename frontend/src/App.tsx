@@ -1,5 +1,6 @@
 import { useDispatch } from 'react-redux'
-import { show, useView } from './store.ts'
+import Chart from './Chart.tsx'
+import { show, useView, wholePeriod } from './store.ts'
 import { useApi } from './useApi.ts'
 
 export default function App() {
@@ -15,7 +16,7 @@ export default function App() {
     <main>
       <h1>Аномалии трафика</h1>
       <p>
-        <select value={road} onChange={(e) => dispatch(show({ road: e.target.value, sensor: '' }))}>
+        <select value={road} onChange={(e) => dispatch(show({ road: e.target.value, sensor: '', ...wholePeriod }))}>
           {roads?.map((r) => (
             <option key={r.code} value={r.code}>
               {r.name}
@@ -28,8 +29,10 @@ export default function App() {
               {properties.name}
             </option>
           ))}
-        </select>
+        </select>{' '}
+        <button onClick={() => dispatch(show(wholePeriod))}>Весь период</button>
       </p>
+      {sensor && <Chart sensor={sensor} />}
     </main>
   )
 }
