@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useDispatch } from 'react-redux'
 import Chart from './Chart.tsx'
+import Comparison from './Comparison.tsx'
 import Details from './Details.tsx'
 import MapView from './MapView.tsx'
 import { show, useView, wholePeriod } from './store.ts'
@@ -47,6 +48,7 @@ export default function App() {
         {sensors && <MapView sensors={sensors} selected={sensor} />}
         <Details anomalies={anomalies} />
       </div>
+      {road && <Comparison road={road} />}
     </main>
   )
 }
