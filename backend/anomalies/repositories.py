@@ -2,7 +2,7 @@
 
 from datetime import date
 
-import libsql
+import turso
 
 ANOMALY_COLUMNS = [
     "id",
@@ -34,7 +34,7 @@ ANOMALY_SELECT = (
 
 
 def find_anomalies(
-    db: libsql.Connection, conditions: list[tuple[str, str]], order: str
+    db: turso.Connection, conditions: list[tuple[str, str]], order: str
 ) -> list[tuple]:
     """The anomaly rows (+ joined sensor_name as the last column) matching the filters."""
     where = " WHERE " + " AND ".join(sql for sql, _ in conditions) if conditions else ""
@@ -42,18 +42,18 @@ def find_anomalies(
     return db.execute(ANOMALY_SELECT + where + f" ORDER BY {order}", args).fetchall()
 
 
-def find_anomaly(db: libsql.Connection, anomaly_id: str) -> tuple | None:
+def find_anomaly(db: turso.Connection, anomaly_id: str) -> tuple | None:
     return db.execute(ANOMALY_SELECT + " WHERE a.id = ?", (anomaly_id,)).fetchone()
 
 
-def find_event(db: libsql.Connection, event_id: str) -> tuple | None:
+def find_event(db: turso.Connection, event_id: str) -> tuple | None:
     return db.execute(
         "SELECT id, date, category, title, description, source_url FROM events WHERE id = ?",
         (event_id,),
     ).fetchone()
 
 
-def data_last_day(db: libsql.Connection) -> date | None:
+def data_last_day(db: turso.Connection) -> date | None:
     """The last day of the stored data: 'N дней назад' counts from it, as gen_mock does."""
     row = db.execute("SELECT date(MAX(ts)) FROM measurements").fetchone()
     return date.fromisoformat(row[0]) if row and row[0] else None

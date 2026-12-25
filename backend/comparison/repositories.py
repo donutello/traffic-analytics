@@ -1,11 +1,11 @@
 """SQL for /api/comparison. The anomaly rows are the ones the anomalies feature reads."""
 
-import libsql
+import turso
 
 from backend.anomalies.repositories import find_anomalies
 
 
-def comparison_rows(db: libsql.Connection, conditions: list[tuple[str, str]]) -> list[tuple]:
+def comparison_rows(db: turso.Connection, conditions: list[tuple[str, str]]) -> list[tuple]:
     return find_anomalies(
         db,
         conditions,
@@ -13,5 +13,5 @@ def comparison_rows(db: libsql.Connection, conditions: list[tuple[str, str]]) ->
     )
 
 
-def road_name_rows(db: libsql.Connection) -> list[tuple]:
+def road_name_rows(db: turso.Connection) -> list[tuple]:
     return db.execute("SELECT road, road_name FROM sensors GROUP BY road, road_name").fetchall()

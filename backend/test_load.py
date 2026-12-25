@@ -3,6 +3,7 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
+import turso
 
 from backend.db import connect, ensure_schema
 from backend.importer import services as load
@@ -106,7 +107,7 @@ def test_a_crash_midway_leaves_the_previous_data_intact(db, monkeypatch):
         "anomaly_rows",
         lambda out, road: [(r[0], "bogus", *r[2:]) for r in original(out, road)],
     )
-    with pytest.raises(ValueError):
+    with pytest.raises(turso.IntegrityError):
         load.load_road(db, EXAMPLE)  # an invalid source fails on the anomalies INSERT
     assert counts(db) == counts_in_files()  # the rolled-back reload deleted and lost nothing
 

@@ -5,7 +5,7 @@ The comparison feature reuses anomaly_item and data_last_day from here (ADR-0009
 
 from datetime import date, timedelta
 
-import libsql
+import turso
 from fastapi import HTTPException
 
 from backend.anomalies import repositories
@@ -84,7 +84,7 @@ def anomaly_item(row: tuple, last_day: date | None) -> dict:
 
 
 def query(
-    db: libsql.Connection,
+    db: turso.Connection,
     road: str | None,
     sensor: str | None,
     anomaly_type: str | None,
@@ -118,7 +118,7 @@ def query(
     }
 
 
-def event_of(event_id: str, db: libsql.Connection) -> dict | None:
+def event_of(event_id: str, db: turso.Connection) -> dict | None:
     """The event that explains an anomaly, with its Russian label and link."""
     found = repositories.find_event(db, event_id)
     if found is None:
@@ -136,7 +136,7 @@ def event_of(event_id: str, db: libsql.Connection) -> dict | None:
     }
 
 
-def detail(db: libsql.Connection, anomaly_id: str) -> dict:
+def detail(db: turso.Connection, anomaly_id: str) -> dict:
     """One finding with its sizes and, when an event explains it, the event and its link."""
     row = repositories.find_anomaly(db, anomaly_id)
     if row is None:

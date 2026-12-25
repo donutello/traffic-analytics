@@ -1,11 +1,11 @@
 """Business logic for /api/meta."""
 
-import libsql
+import turso
 
 from backend.meta import repositories
 
 
-def meta(db: libsql.Connection) -> dict:
+def meta(db: turso.Connection) -> dict:
     roads = [
         {"code": road, "name": road_name, "sensors": count}
         for road, road_name, count in repositories.road_rows(db)

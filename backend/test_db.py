@@ -1,4 +1,5 @@
 import pytest
+import turso
 
 from backend.db import connect, ensure_schema
 
@@ -84,7 +85,7 @@ def test_same_sensor_hour_cannot_be_added_twice(db):
     ensure_schema(db)
     add_sensor(db)
     db.execute(INSERT_HOUR, ("_example-km12", "2025-03-08 23:00:00"))
-    with pytest.raises(ValueError):
+    with pytest.raises(turso.IntegrityError):
         db.execute(INSERT_HOUR, ("_example-km12", "2025-03-08 23:00:00"))
 
 

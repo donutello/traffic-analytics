@@ -2,11 +2,11 @@
 
 from typing import Annotated
 
-import libsql
+import turso
 from fastapi import Depends, Query
 
 from backend.db import get_db
 
-Db = Annotated[libsql.Connection, Depends(get_db)]
+Db = Annotated[turso.Connection, Depends(get_db)]
 FromParam = Annotated[str | None, Query(alias="from", description="date or ISO 8601 time")]
 ToParam = Annotated[str | None, Query(alias="to", description="date or ISO 8601 time")]

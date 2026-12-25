@@ -1,6 +1,6 @@
 """SQL for /api/series. Grouping the hours into day and week buckets happens in SQL (ADR 0005)."""
 
-import libsql
+import turso
 
 # An hour counts as inside our anomaly interval even when it only touches its edge:
 # exactly the rule tools/gen_mock.py used, so /api/series reproduces the mock files.
@@ -21,7 +21,7 @@ def _period(lo: str | None, hi: str | None) -> tuple[str, list[str]]:
     return " AND ".join(bounds), args
 
 
-def hour_rows(db: libsql.Connection, sensor: str, lo: str | None, hi: str | None) -> list[tuple]:
+def hour_rows(db: turso.Connection, sensor: str, lo: str | None, hi: str | None) -> list[tuple]:
     where, args = _period(lo, hi)
     return db.execute(
         f"SELECT m.ts, m.volume, CASE WHEN {COVERED_HOUR} THEN 'anomaly' ELSE m.state END"
@@ -31,7 +31,7 @@ def hour_rows(db: libsql.Connection, sensor: str, lo: str | None, hi: str | None
 
 
 def bucket_rows(
-    db: libsql.Connection, sensor: str, lo: str | None, hi: str | None, bucket: str
+    db: turso.Connection, sensor: str, lo: str | None, hi: str | None, bucket: str
 ) -> list[tuple]:
     """One (bucket, volume sum, hours, any anomaly, any imputed) row per group."""
     where, args = _period(lo, hi)

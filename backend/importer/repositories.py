@@ -3,7 +3,7 @@
 Time conversion and the transaction around it live in backend/importer/services.py.
 """
 
-import libsql
+import turso
 
 INSERT_SENSOR = """\
 INSERT INTO sensors (id, road, road_name, name, km, lat, lon, direction_direct, direction_reverse)
@@ -34,23 +34,23 @@ DELETE_ROAD = (
 )
 
 
-def reset_road(db: libsql.Connection, road: str) -> None:
+def reset_road(db: turso.Connection, road: str) -> None:
     """Drop the road's rows so a reload replaces them without duplicates."""
     for statement in DELETE_ROAD:
         db.execute(statement, (road,))
 
 
-def insert_sensors(db: libsql.Connection, rows: list[tuple]) -> None:
+def insert_sensors(db: turso.Connection, rows: list[tuple]) -> None:
     db.executemany(INSERT_SENSOR, rows)
 
 
-def insert_measurements(db: libsql.Connection, rows: list[tuple]) -> None:
+def insert_measurements(db: turso.Connection, rows: list[tuple]) -> None:
     db.executemany(INSERT_MEASUREMENT, rows)
 
 
-def insert_events(db: libsql.Connection, rows: list[tuple]) -> None:
+def insert_events(db: turso.Connection, rows: list[tuple]) -> None:
     db.executemany(INSERT_EVENT, rows)
 
 
-def insert_anomalies(db: libsql.Connection, rows: list[tuple]) -> None:
+def insert_anomalies(db: turso.Connection, rows: list[tuple]) -> None:
     db.executemany(INSERT_ANOMALY, rows)

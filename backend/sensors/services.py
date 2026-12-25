@@ -1,12 +1,12 @@
 """Business logic for /api/sensors: GeoJSON features with period-scope counts."""
 
-import libsql
+import turso
 
 from backend.common.periods import period_conditions
 from backend.sensors import repositories
 
 
-def features(db: libsql.Connection, road: str | None, lo: str | None, hi: str | None) -> list[dict]:
+def features(db: turso.Connection, road: str | None, lo: str | None, hi: str | None) -> list[dict]:
     parts = period_conditions(lo, hi, "a")
     period = "".join(f" AND {sql}" for sql, _ in parts)
     args = [value for _, value in parts]

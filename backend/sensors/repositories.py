@@ -1,9 +1,9 @@
 """SQL for /api/sensors."""
 
-import libsql
+import turso
 
 
-def sensor_rows(db: libsql.Connection, road: str | None) -> list[tuple]:
+def sensor_rows(db: turso.Connection, road: str | None) -> list[tuple]:
     where, args = ("WHERE road = ?", [road]) if road else ("", [])
     return db.execute(
         "SELECT id, name, road, km, lon, lat, direction_direct, direction_reverse"
@@ -12,7 +12,7 @@ def sensor_rows(db: libsql.Connection, road: str | None) -> list[tuple]:
     ).fetchall()
 
 
-def anomaly_counts(db: libsql.Connection, period: str, args: list[str]) -> list[tuple]:
+def anomaly_counts(db: turso.Connection, period: str, args: list[str]) -> list[tuple]:
     """(sensor_id, source, count) of the anomalies whose interval touches the period."""
     return db.execute(
         "SELECT a.sensor_id, a.source, COUNT(*) FROM anomalies a"
@@ -21,7 +21,7 @@ def anomaly_counts(db: libsql.Connection, period: str, args: list[str]) -> list[
     ).fetchall()
 
 
-def mega_sensor_ids(db: libsql.Connection) -> set[str]:
+def mega_sensor_ids(db: turso.Connection) -> set[str]:
     return {
         row[0]
         for row in db.execute(

@@ -4,7 +4,7 @@ The matching rule (none-or-many interval overlap on the same sensor) is written 
 on the response model ComparisonOut; it is implemented in comparison().
 """
 
-import libsql
+import turso
 
 from backend.anomalies.repositories import data_last_day
 from backend.anomalies.services import anomaly_item
@@ -22,7 +22,7 @@ def percent_of(part: int, whole: int) -> float:
     return round(100 * part / whole, 1) if whole else 0.0
 
 
-def comparison(db: libsql.Connection, road: str | None, lo: str | None, hi: str | None) -> dict:
+def comparison(db: turso.Connection, road: str | None, lo: str | None, hi: str | None) -> dict:
     """Our findings against the corporate system's over a period (issue #7)."""
     conditions = ([("a.road = ?", road)] if road else []) + period_conditions(lo, hi, "a")
     rows = repositories.comparison_rows(db, conditions)

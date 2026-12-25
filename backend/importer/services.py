@@ -6,7 +6,7 @@ The command line is backend/load.py; the SQL is in backend/importer/repositories
 from datetime import datetime
 from pathlib import Path
 
-import libsql
+import turso
 
 from backend.common.cache import clear as clear_response_cache
 from backend.common.periods import MOSCOW_TZ, TIME_FORMAT
@@ -109,7 +109,7 @@ def print_errors(directory: Path, errors: dict[str, list[tuple[str, str]]]) -> N
             print(f"{directory / name}: ... and {len(found) - MAX_ERRORS_PER_FILE} more")
 
 
-def load_road(db: libsql.Connection, directory: Path) -> RoadOutput | None:
+def load_road(db: turso.Connection, directory: Path) -> RoadOutput | None:
     """Load one road in one transaction; None (errors printed) if its files are invalid."""
     out = read_road(directory)
     if out.errors:
@@ -139,7 +139,7 @@ def print_summary(out: RoadOutput) -> None:
     )
 
 
-def main(argv: list[str], db: libsql.Connection | None = None) -> int:
+def main(argv: list[str], db: turso.Connection | None = None) -> int:
     """Roads are names under analysis/output/; an open connection can be passed in."""
     if argv:
         directories = [OUTPUT / arg for arg in argv]

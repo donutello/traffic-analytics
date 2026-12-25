@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS events (
 -- One row per series.csv line. PRIMARY KEY (sensor_id, ts) is the (sensor_id, ts) index
 -- the API needs: /api/series reads one sensor's hours of a period and groups them by day
 -- and week in key order, and the key is also the contract rule that a sensor cannot have
--- the same hour twice. WITHOUT ROWID keeps the table in that one key tree.
+-- the same hour twice.
 CREATE TABLE IF NOT EXISTS measurements (
     sensor_id         TEXT NOT NULL REFERENCES sensors(id) ON DELETE CASCADE,
     ts                TEXT NOT NULL,  -- start of the hour, Moscow time
@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS measurements (
     state             TEXT NOT NULL CHECK (state IN ('normal', 'anomaly', 'imputed')),
     imputation_method TEXT CHECK (imputation_method IN ('interpolation', 'profile')),
     PRIMARY KEY (sensor_id, ts)
-) WITHOUT ROWID;
+);
 
 -- anomalies.json (source='ours') and corporate_anomalies.json (source='corporate') share
 -- a table: the only difference between the two files is which one a row was read from.

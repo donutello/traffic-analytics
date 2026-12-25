@@ -2,13 +2,13 @@
 
 from datetime import date
 
-import libsql
+import turso
 
 from backend.common.periods import day_label, with_offset
 from backend.series import repositories
 
 
-def points(db: libsql.Connection, sensor: str, granularity: str, lo: str | None, hi: str | None):
+def points(db: turso.Connection, sensor: str, granularity: str, lo: str | None, hi: str | None):
     """One sensor's series; day and week groups average the hours of the group (gen_mock)."""
     if granularity == "hour":
         rows = repositories.hour_rows(db, sensor, lo, hi)
