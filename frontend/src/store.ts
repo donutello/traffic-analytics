@@ -6,7 +6,7 @@ export const wholePeriod = { from: '', to: '', granularity: 'week' }
 // What the whole page is looking at. An empty string means "not chosen" (no limit for dates).
 const view = createSlice({
   name: 'view',
-  initialState: { road: '', sensor: '', ...wholePeriod },
+  initialState: { road: '', sensor: '', anomaly: '', ...wholePeriod },
   reducers: {
     // Every action just merges its fields into the state.
     show: (state, action) => ({ ...state, ...action.payload }),
