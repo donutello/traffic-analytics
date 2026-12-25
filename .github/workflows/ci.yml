@@ -1,10 +1,10 @@
-# The same checks as in the README, on every pull request and on every push to main.
+# The checks of the README on every pull request; on main also the image that gets deployed.
 name: CI
 
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, rewrite] # rewrite: only until it has replaced main
 
 permissions:
   contents: read
@@ -41,3 +41,27 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+
+  image:
+    needs: [python, frontend]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: podman build -t "$IMAGE:latest" -f Containerfile .
+      - name: Smoke test (the server answers on a socket file)
+        run: |
+          mkdir run
+          podman run -d --name app -v "$PWD/run:/run/site" -e SITE_SOCKET=/run/site/app.sock "$IMAGE:latest"
+          curl --fail --silent --show-error --retry 20 --retry-delay 1 --retry-all-errors --unix-socket run/app.sock http://localhost/api/health
+          curl --fail --silent --show-error --unix-socket run/app.sock http://localhost/api/meta
+          curl --fail --silent --show-error --unix-socket run/app.sock http://localhost/ | grep -q '<div id="root">'
+      - name: Publish
+        if: github.event_name == 'push'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+          podman push "$IMAGE:latest"
